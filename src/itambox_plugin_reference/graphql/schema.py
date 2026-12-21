@@ -4,6 +4,7 @@
 import strawberry
 from django.core.exceptions import PermissionDenied
 
+from core.managers import Scope
 from itambox_plugin_reference.models import ReferenceEntry
 
 PLUGIN_PERMISSION = "itambox_plugin_reference.view_referenceentry"
@@ -39,5 +40,5 @@ class Query:
 
         return [
             ReferenceEntryResult(id=str(row.pk), label=row.label, summary=row.summary)
-            for row in ReferenceEntry.objects.all()
+            for row in ReferenceEntry.objects.for_scope(Scope.current())
         ]

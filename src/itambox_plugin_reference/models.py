@@ -1,15 +1,15 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Small example model that uses the host's tenant-scoped manager."""
+"""Small example model that uses the host's explicit-scope manager."""
 
 from django.db import models
 
-from core.managers import TenantScopingManager
+from core.managers import ExplicitScopeManager
 
 
 class ReferenceEntry(models.Model):
     """A tenant-owned row used to exercise plugin model integration."""
 
-    objects = TenantScopingManager()
+    objects = ExplicitScopeManager()
 
     tenant = models.ForeignKey(
         "organization.Tenant",
@@ -18,6 +18,7 @@ class ReferenceEntry(models.Model):
     )
     label = models.CharField(max_length=80)
     summary = models.CharField(max_length=240, blank=True)
+    notes = models.CharField(max_length=120, blank=True, default="")
 
     class Meta:
         ordering = ("label",)
