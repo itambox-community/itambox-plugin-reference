@@ -27,7 +27,7 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     env:
-      ITAMBOX_HOST_REF: 4da3cd9093fd4fe04a1b1f39d8c393b93c913ba2
+      ITAMBOX_HOST_REF: 21ce9213fc4d6277c4d84c13ee1470ac9fc178c2
       ITAMBOX_ENV: dev
       ITAMBOX_PLUGINS: itambox_plugin_reference
       ITAMBOX_PLUGINS_CONFIG: '{"itambox_plugin_reference":{"display_label":"Plugin CI"}}'

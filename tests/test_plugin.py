@@ -84,6 +84,33 @@ class ReferencePluginContractTests(SimpleTestCase):
         self.assertNotIn("panel-only-test-value", str(panel))
         self.assertIn("/static/itambox_plugin_reference/plugin.css", str(head))
 
+    @override_settings(
+        PLUGINS_RESOLVED_CONFIG={
+            PLUGIN_NAME: {
+                "display_label": "Panel test",
+                "integration_secret": "panel-only-test-value",
+            }
+        }
+    )
+    def test_component_detail_panel_renders_namespaced_html_and_external_css(self):
+        from django.template import Context
+
+        from core.templatetags.plugins import plugin_template_content
+
+        context = Context({"request": None})
+        panel = plugin_template_content(
+            context, "inventory.component", "right_panel", object()
+        )
+        head = plugin_template_content(
+            context, "inventory.component", "head", object()
+        )
+
+        self.assertIn("Reference panel", str(panel))
+        self.assertIn("Panel test", str(panel))
+        self.assertIn("Secret setting configured.", str(panel))
+        self.assertNotIn("panel-only-test-value", str(panel))
+        self.assertIn("/static/itambox_plugin_reference/plugin.css", str(head))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -8,9 +8,12 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from django.db.migrations.loader import MigrationLoader
 from django.test import TestCase, override_settings
+from django.urls import reverse
 
+from assets.models import Category, Manufacturer
 from core.managers import set_current_membership, set_current_tenant
 from core.tests.mixins import TenantTestMixin, grant
+from inventory.models import Component
 from itambox_plugin_reference.models import ReferenceEntry
 from organization.models import Role, Tenant
 from users.models import Token
@@ -155,6 +158,50 @@ class ReferenceEntryIntegrationTests(TenantTestMixin, TestCase):
         self.assertContains(response, "Visible status")
         self.assertContains(response, "Secret setting configured.")
         self.assertNotContains(response, "never-render-this-value")
+        self.assertContains(response, "itambox_plugin_reference/plugin.css")
+        self.assertContains(response, "page-content-wrapper")
+
+    @override_settings(
+        PLUGINS_RESOLVED_CONFIG={PLUGIN_NAME: {"display_label": "Visible status"}}
+    )
+    def test_boosted_navigation_receives_the_layout_partial(self):
+        self.client.force_login(self.tenant_user)
+        response = self.client.get(
+            "/plugins/itambox_plugin_reference/status/",
+            HTTP_HX_REQUEST="true",
+            HTTP_HX_BOOSTED="true",
+            HTTP_HX_TARGET="page-content-wrapper",
+        )
+
+        self.assertEqual(response.status_code, 200, response.content.decode())
+        body = response.content.decode()
+        self.assertNotIn("<!DOCTYPE", body)
+        self.assertIn("hx-swap-oob", body)
+        self.assertContains(response, "Visible status")
+
+    @override_settings(
+        PLUGINS_RESOLVED_CONFIG={PLUGIN_NAME: {"display_label": "Visible status"}}
+    )
+    def test_barcode_form_page_uses_host_form_markup_and_native_scanner(self):
+        self.client.force_login(self.tenant_user)
+        path = "/plugins/itambox_plugin_reference/scan/"
+
+        response = self.client.get(path)
+
+        self.assertEqual(response.status_code, 200, response.content.decode())
+        self.assertContains(response, 'id="barcode-scan-input"')
+        self.assertContains(response, 'id="audit-open-scanner-btn"')
+        self.assertContains(response, 'id="audit-scanner-modal"')
+        self.assertContains(response, 'class="form-label"')
+        self.assertContains(response, "itambox_plugin_reference/plugin.css")
+
+        submitted = self.client.post(path, data={"barcode": "0197961927690"})
+        self.assertEqual(submitted.status_code, 200)
+        self.assertContains(submitted, "Received value: 0197961927690")
+
+        empty = self.client.post(path, data={"barcode": "", "note": ""})
+        self.assertEqual(empty.status_code, 200)
+        self.assertContains(empty, "Enter a barcode or a note.")
 
     def test_model_migration_is_present_and_has_no_reverse_core_foreign_key(self):
         loader = MigrationLoader(None, ignore_no_migrations=True)
@@ -194,3 +241,46 @@ class ReferenceEntryIntegrationTests(TenantTestMixin, TestCase):
                 codename="view_referenceentry",
             ).exists()
         )
+
+
+class ReferenceComponentPanelTests(TenantTestMixin, TestCase):
+    def setUp(self):
+        super().setUp()
+        self.setup_tenant_context(
+            name="Panel tenant",
+            slug="panel-tenant",
+            permissions=["inventory.view_component"],
+        )
+        self.manufacturer = Manufacturer.objects.create(
+            name="Reference Manufacturer", slug="reference-manufacturer"
+        )
+        self.category = Category.objects.create(
+            name="Reference Category",
+            slug="reference-category",
+            applies_to={"component": True},
+        )
+        self.component = Component.objects.create(
+            tenant=self.tenant,
+            name="Reference Component",
+            manufacturer=self.manufacturer,
+            category=self.category,
+        )
+
+    def tearDown(self):
+        set_current_membership(None)
+        set_current_tenant(None)
+        super().tearDown()
+
+    @override_settings(
+        PLUGINS_RESOLVED_CONFIG={PLUGIN_NAME: {"display_label": "Component panel"}}
+    )
+    def test_component_detail_page_renders_the_registered_panel(self):
+        self.client_login_to_tenant(self.tenant_user, self.tenant)
+        url = reverse("inventory:component_detail", kwargs={"pk": self.component.pk})
+
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, 200, response.content.decode())
+        self.assertContains(response, "Reference panel")
+        self.assertContains(response, "Component panel")
+        self.assertContains(response, "itambox_plugin_reference/plugin.css")
