@@ -3,8 +3,14 @@
 
 from django.urls import path
 
-from itambox_plugin_reference.views import ReferenceStatusView
+from itambox_plugin_reference.views import (
+    ReferenceBarcodeView,
+    ReferenceStatusView,
+)
 
 app_name = "itambox_plugin_reference"
 
-urlpatterns = [path("status/", ReferenceStatusView.as_view(), name="status")]
+urlpatterns = [
+    path("status/", ReferenceStatusView.as_view(), name="status"),
+    path("scan/", ReferenceBarcodeView.as_view(), name="scan"),
+]

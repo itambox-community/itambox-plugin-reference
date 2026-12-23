@@ -22,9 +22,28 @@ class ReferencePluginAssetTests(unittest.TestCase):
         )
 
         self.assertTrue((template_root / "status.html").is_file())
+        self.assertTrue((template_root / "scan.html").is_file())
         self.assertTrue((template_root / "asset_panel.html").is_file())
+        self.assertTrue((template_root / "component_panel.html").is_file())
         self.assertTrue(static_file.is_file())
         self.assertIn(".reference-status", static_file.read_text(encoding="utf-8"))
+
+    def test_page_templates_extend_the_host_layout_instead_of_rendering_a_document(
+        self,
+    ):
+        template_root = PACKAGE_ROOT / "templates" / "itambox_plugin_reference"
+
+        for name in ("status.html", "scan.html"):
+            with self.subTest(template=name):
+                text = (template_root / name).read_text(encoding="utf-8")
+                self.assertTrue(
+                    text.lstrip().startswith(
+                        '{% extends base_template|default:"layout.html" %}'
+                    ),
+                    f"{name} must extend the host base_template",
+                )
+                self.assertNotIn("<!DOCTYPE", text)
+                self.assertNotIn("<html", text)
 
     def test_browser_templates_and_html_emitters_do_not_use_inline_csp_exceptions(self):
         source_paths = [

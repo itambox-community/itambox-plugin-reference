@@ -1,0 +1,97 @@
+{% extends base_template|default:"layout.html" %}
+{% load static %}
+{% block title %}Reference barcode form - ITAMbox{% endblock title %}
+{% block extra_head %}
+    <link rel="stylesheet"
+          href="{% static 'itambox_plugin_reference/plugin.css' %}">
+{% endblock extra_head %}
+{% block page_header %}
+    <div class="page-pretitle">Plugins / Reference</div>
+    <h2 class="page-title">Barcode form example</h2>
+{% endblock page_header %}
+{% block page_actions %}
+    <a href="{% url 'plugins:itambox_plugin_reference:status' %}"
+       class="btn btn-outline-secondary">Back to overview</a>
+{% endblock page_actions %}
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-xl-8 col-lg-10 col-md-12">
+            <div class="card mb-3">
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+                        {% endif %}
+                        <div class="mb-3">
+                            <label class="form-label"
+                                   for="{{ form.barcode.id_for_label }}">{{ form.barcode.label }}</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="mdi mdi-barcode-scan"
+   aria-hidden="true"></i></span>
+                                {{ form.barcode }}
+                                <button type="button"
+                                        class="btn btn-outline-secondary"
+                                        id="audit-open-scanner-btn"
+                                        title="Scan via Camera"
+                                        aria-label="Scan barcode via camera">
+                                    <i class="mdi mdi-camera" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            {% if form.barcode.help_text %}
+                                <div class="form-text">{{ form.barcode.help_text }}</div>
+                            {% endif %}
+                            {% for error in form.barcode.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ form.note.id_for_label }}">{{ form.note.label }}</label>
+                            {{ form.note }}
+                            {% for error in form.note.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary">Submit value</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {% if scanned_value %}
+                <div class="alert alert-info" role="status">Received value: {{ scanned_value }}</div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock content %}
+{% block page_modals %}
+    <div id="audit-scanner-modal" class="scanner-overlay">
+        <div class="text-center mb-3">
+            <h3 class="text-white mb-1">Scan Barcode</h3>
+            <p class="text-secondary small mb-0">Point camera at a barcode or QR code</p>
+        </div>
+        <div class="scanner-viewfinder" id="audit-scanner-reader">
+            <div class="scanner-laser"></div>
+        </div>
+        <div id="audit-scan-feedback"
+             class="scanner-feedback"
+             role="status"
+             aria-live="polite"></div>
+        <div id="audit-scanner-error"
+             class="alert alert-warning mt-3 d-none"
+             role="alert"
+             aria-live="assertive"
+             aria-atomic="true">
+            <i class="mdi mdi-alert-outline me-2"></i>
+            <span data-scanner-error-msg>Camera unavailable. On iPhone or iPad, scanning requires HTTPS and camera permission.</span>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="button"
+                    id="audit-toggle-torch-btn"
+                    class="btn btn-outline-light d-none">
+                <i class="mdi mdi-flashlight"></i> Toggle Flash
+            </button>
+            <button type="button" id="audit-close-scanner-btn" class="btn btn-danger">Done</button>
+        </div>
+    </div>
+{% endblock page_modals %}

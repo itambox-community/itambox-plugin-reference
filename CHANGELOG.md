@@ -2,6 +2,15 @@
 
 All notable changes to this project are recorded here.
 
+## 0.3.0 - 2026-12-23
+
+- Raise `itambox_range` to `>=1.1,<1.4` for the ITAMbox 1.3 release line and move the CI host pin to ITAMbox `v1.3.0` (`21ce9213`).
+- Render the plugin UI page inside the host layout (`base_template|default:"layout.html"` with `title`, `extra_head`, `page_header`, `page_actions`, `content` and `page_modals`) so direct loads and HTMX-boosted navigation both work.
+- Register the reference panel for `inventory.component` in addition to `assets.asset`, exercising catalog detail pages that inherit `generic/object_detail.html`.
+- Add the barcode form example (`forms.py`, `views.py`, `scan.html`): host form markup plus the native scanner overlay (`#audit-open-scanner-btn`, `#audit-scanner-modal`, input id `barcode-scan-input`).
+- Add regression tests for the boosted-navigation partial, the barcode form page and the Component detail panel.
+- Document the host UI conventions and the pitfalls collected from real plugins in the README.
+
 ## 0.2.0 - 2026-12-21
 
 - Update `itambox_range` to `>=1.1,<1.3` for the ITAMbox 1.1 / 1.2 release lines.
