@@ -48,3 +48,29 @@ package = true
 
 [tool.djlint]
 profile = "django"
+
+[tool.coverage.run]
+# Only the plugin package is measured. The pinned host checkout under .ci/ and
+# everything it imports stay outside the number; the importable package name
+# resolves to the wheel installed into the host virtualenv.
+source = ["itambox_plugin_reference"]
+branch = true
+
+[tool.coverage.paths]
+# Show the installed wheel's modules under the repository's source path.
+source = [
+    "src/itambox_plugin_reference",
+    "*/site-packages/itambox_plugin_reference",
+]
+
+[tool.coverage.report]
+# Branch-aware minimum for the plugin package. The current suite reaches about
+# 98 %, so 80 % leaves room for small community additions without hiding large
+# untested areas.
+fail_under = 80
+show_missing = true
+omit = [
+    # Generated schema state; exercised by the test database setup but carries
+    # no hand-written branching logic to gate on.
+    "*/migrations/*",
+]

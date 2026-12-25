@@ -109,6 +109,12 @@ uv run --project itambox-webapp --locked --no-sync \
 
 On Windows, pass `itambox-webapp/.venv/Scripts/python.exe` to `uv pip install`; use the host source directory in `PYTHONPATH` with the platform's path separator. The CI workflow is the canonical, Linux-tested version of these steps.
 
+### Coverage gate
+
+CI runs the same suite under `coverage.py` (installed with the host's locked `dev` group) and reports the result as a step summary table, `coverage.xml` and an `htmlcov/` artifact. The gate is configured in `pyproject.toml`: only the `itambox_plugin_reference` package is measured, branch coverage is enabled, generated migrations are omitted, and the total must stay at or above the `fail_under` threshold in `[tool.coverage.report]`. A run below the threshold fails the job.
+
+To measure locally, run the test command above as `python -m coverage run --rcfile=pyproject.toml -m pytest ...` (instead of invoking `pytest` directly) and then `python -m coverage report --show-missing`, each through `uv run --project itambox-webapp --locked --no-sync`.
+
 ## Release process
 
 1. Update the package version in `src/itambox_plugin_reference/__init__.py` and add a `CHANGELOG.md` entry.

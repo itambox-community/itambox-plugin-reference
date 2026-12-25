@@ -76,12 +76,39 @@ jobs:
           uv sync --project .ci/itambox-webapp --locked --group dev
           uv pip install --python .ci/itambox-webapp/.venv/bin/python dist/*.whl
 
-      - name: Run host plugin verification tests
+      - name: Run host plugin verification tests with coverage
         env:
           PYTHONPATH: .ci/itambox-webapp/itambox
         run: >-
           uv run --project .ci/itambox-webapp --locked --no-sync
-          pytest -c .ci/itambox-webapp/pyproject.toml tests -q
+          python -m coverage run --rcfile=pyproject.toml
+          -m pytest -c .ci/itambox-webapp/pyproject.toml tests -q
+
+      - name: Report coverage and enforce threshold
+        env:
+          PYTHONPATH: .ci/itambox-webapp/itambox
+        run: |
+          uv run --project .ci/itambox-webapp --locked --no-sync \
+            python -m coverage xml --rcfile=pyproject.toml -o coverage.xml
+          uv run --project .ci/itambox-webapp --locked --no-sync \
+            python -m coverage html --rcfile=pyproject.toml --directory htmlcov
+          # Markdown table for the job summary. The threshold gate is the text
+          # report below, which exits non-zero when fail_under is not reached.
+          uv run --project .ci/itambox-webapp --locked --no-sync \
+            python -m coverage report --rcfile=pyproject.toml --format=markdown \
+            >> "$GITHUB_STEP_SUMMARY" || true
+          uv run --project .ci/itambox-webapp --locked --no-sync \
+            python -m coverage report --rcfile=pyproject.toml --show-missing
+
+      - name: Upload coverage report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: plugin-coverage
+          path: |
+            coverage.xml
+            htmlcov/
+          if-no-files-found: error
 
       - name: Lint plugin templates
         run: >-
