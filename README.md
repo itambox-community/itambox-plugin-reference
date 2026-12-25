@@ -140,8 +140,10 @@ To measure locally, run the test command above as `python -m coverage run --rcfi
 ## Release process
 
 1. Update the package version in `src/itambox_plugin_reference/__init__.py` and add a `CHANGELOG.md` entry.
-2. Push a matching `vX.Y.Z` tag. The `Release` workflow builds a wheel and source distribution and attaches both to a GitHub Release. It does not publish to PyPI.
-3. After reviewing the GitHub Release, a maintainer may run the `Publish to PyPI` workflow manually with that tag. It uses PyPI Trusted Publishing (OIDC); no API token is stored in this repository.
+2. Push a matching `vX.Y.Z` tag for a commit whose mandatory CI checks are green. The `Release` workflow first runs the mandatory checks from `ci.yml` as a reusable workflow against the tagged commit; only after they pass does it build a wheel and source distribution and attach both to a GitHub Release. It does not publish to PyPI.
+3. After reviewing the GitHub Release, a maintainer may run the `Publish to PyPI` workflow manually with that tag. It also runs the mandatory checks from `ci.yml` against the selected tag before building and uploading. It uses PyPI Trusted Publishing (OIDC); no API token is stored in this repository.
+
+The release gate applies to tags created after it was introduced; older tags keep the workflow stored in their commit. Publishing an older tag runs the current mandatory checks from `main` against that tag, so it fails closed if the tag does not satisfy them.
 
 Before the first PyPI publication, a maintainer must create or claim the PyPI project `itambox-plugin-reference` and configure a Trusted Publisher with:
 
