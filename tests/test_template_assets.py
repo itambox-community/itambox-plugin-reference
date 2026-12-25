@@ -7,7 +7,6 @@ from pathlib import Path
 
 import itambox_plugin_reference
 
-
 PACKAGE_ROOT = Path(itambox_plugin_reference.__file__).parent
 INLINE_STYLE = re.compile(r"\bstyle\s*=\s*['\"]", re.IGNORECASE)
 INLINE_STYLE_ELEMENT = re.compile(r"<style\b", re.IGNORECASE)
@@ -17,9 +16,7 @@ INLINE_SCRIPT = re.compile(r"<script\b", re.IGNORECASE)
 class ReferencePluginAssetTests(unittest.TestCase):
     def test_templates_and_static_files_are_namespaced_and_shipped(self):
         template_root = PACKAGE_ROOT / "templates" / "itambox_plugin_reference"
-        static_file = (
-            PACKAGE_ROOT / "static" / "itambox_plugin_reference" / "plugin.css"
-        )
+        static_file = PACKAGE_ROOT / "static" / "itambox_plugin_reference" / "plugin.css"
 
         self.assertTrue((template_root / "status.html").is_file())
         self.assertTrue((template_root / "scan.html").is_file())
@@ -37,9 +34,7 @@ class ReferencePluginAssetTests(unittest.TestCase):
             with self.subTest(template=name):
                 text = (template_root / name).read_text(encoding="utf-8")
                 self.assertTrue(
-                    text.lstrip().startswith(
-                        '{% extends base_template|default:"layout.html" %}'
-                    ),
+                    text.lstrip().startswith('{% extends base_template|default:"layout.html" %}'),
                     f"{name} must extend the host base_template",
                 )
                 self.assertNotIn("<!DOCTYPE", text)
@@ -55,9 +50,7 @@ class ReferencePluginAssetTests(unittest.TestCase):
         for path in source_paths:
             with self.subTest(path=path.name):
                 text = path.read_text(encoding="utf-8")
-                self.assertIsNone(
-                    INLINE_STYLE.search(text), f"{path} contains a style attribute"
-                )
+                self.assertIsNone(INLINE_STYLE.search(text), f"{path} contains a style attribute")
                 self.assertIsNone(
                     INLINE_STYLE_ELEMENT.search(text),
                     f"{path} contains an inline style element",

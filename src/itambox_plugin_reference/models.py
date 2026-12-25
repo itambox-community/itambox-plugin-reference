@@ -1,9 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Small example model that uses the host's explicit-scope manager."""
 
-from django.db import models
-
 from core.managers import ExplicitScopeManager
+from django.db import models
 
 
 class ReferenceEntry(models.Model):

@@ -10,6 +10,33 @@ permissions:
   contents: read
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out plugin
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: 0.14.0
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install development dependencies
+        run: uv sync --locked --group dev
+
+      - name: Check Python formatting
+        run: uv run --locked --no-sync ruff format --check .
+
+      - name: Lint Python
+        run: uv run --locked --no-sync ruff check .
+
   verify:
     runs-on: ubuntu-latest
     services:

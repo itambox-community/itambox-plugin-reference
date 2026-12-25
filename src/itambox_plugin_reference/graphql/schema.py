@@ -2,9 +2,9 @@
 """Read-only GraphQL query for tenant-scoped reference entries."""
 
 import strawberry
+from core.managers import Scope
 from django.core.exceptions import PermissionDenied
 
-from core.managers import Scope
 from itambox_plugin_reference.models import ReferenceEntry
 
 PLUGIN_PERMISSION = "itambox_plugin_reference.view_referenceentry"
@@ -31,11 +31,7 @@ class Query:
     def reference_entries(self, info: strawberry.Info) -> list[ReferenceEntryResult]:
         request = _request_from_info(info)
         user = getattr(request, "user", None)
-        if (
-            not user
-            or not user.is_authenticated
-            or not user.has_perm(PLUGIN_PERMISSION)
-        ):
+        if not user or not user.is_authenticated or not user.has_perm(PLUGIN_PERMISSION):
             raise PermissionDenied("Permission denied.")
 
         return [

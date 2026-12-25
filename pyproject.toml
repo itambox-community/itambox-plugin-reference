@@ -25,7 +25,10 @@ Repository = "https://github.com/itambox-community/itambox-plugin-reference"
 Issues = "https://github.com/itambox-community/itambox-webapp/issues/871"
 
 [dependency-groups]
-dev = []
+dev = [
+    # Keep the lint and format gate on the version pinned by the host webapp.
+    "ruff==0.17.5",
+]
 
 [tool.hatch.version]
 path = "src/itambox_plugin_reference/__init__.py"
@@ -74,3 +77,15 @@ omit = [
     # no hand-written branching logic to gate on.
     "*/migrations/*",
 ]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+# Prose examples stay readable; only Python source is formatted and linted.
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "SIM", "UP"]
+
+[tool.ruff.format]
+line-ending = "lf"
