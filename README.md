@@ -81,6 +81,18 @@ The manifest declares one product compatibility range, `>=1.1,<1.4`. This accept
 
 The current CI host pin is ITAMbox `v1.3.0`, commit `21ce9213fc4d6277c4d84c13ee1470ac9fc178c2`. The Stable plugin API manifest (`scripts/plugin_api_manifest.json`) is unchanged across the 1.1 to 1.3 lines, so a new minor line needs a range bump, the CI host pin and a requalification rather than an API migration. The pin is recorded in `.github/workflows/ci.yml`.
 
+## Run the Python lint and format checks
+
+Python source, migrations and tests are linted and format-checked with Ruff. The version is pinned in the `dev` dependency group and the rules are configured in `pyproject.toml`. CI runs both checks in the `lint` job on every pull request and push to `main`:
+
+```sh
+uv sync --locked --group dev
+uv run --locked --no-sync ruff format --check .
+uv run --locked --no-sync ruff check .
+```
+
+Run `uv run --locked --no-sync ruff format .` and `uv run --locked --no-sync ruff check --fix .` to apply the automatic fixes locally.
+
 ## Run the plugin verification tests
 
 The tests use the host-provided `itambox.plugins.testing.verify_plugins` helper. The host application is not a pip-installable distribution; use a source checkout at the same immutable ref as CI and let `uv` install its locked dependencies. On Ubuntu, install the native LDAP build prerequisites first; CI does this automatically:
