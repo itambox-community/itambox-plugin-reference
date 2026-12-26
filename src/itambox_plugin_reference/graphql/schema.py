@@ -23,6 +23,7 @@ class ReferenceEntryResult:
     id: strawberry.ID
     label: str
     summary: str
+    notes: str
 
 
 @strawberry.type
@@ -35,6 +36,8 @@ class Query:
             raise PermissionDenied("Permission denied.")
 
         return [
-            ReferenceEntryResult(id=str(row.pk), label=row.label, summary=row.summary)
+            ReferenceEntryResult(
+                id=str(row.pk), label=row.label, summary=row.summary, notes=row.notes
+            )
             for row in ReferenceEntry.objects.for_scope(Scope.current())
         ]

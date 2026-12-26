@@ -9,5 +9,5 @@ from itambox_plugin_reference.models import ReferenceEntry
 class ReferenceEntrySerializer(serializers.ModelSerializer):
     class Meta:
         model = ReferenceEntry
-        fields = ("id", "tenant", "label", "summary")
+        fields = ("id", "tenant", "label", "summary", "notes")
         read_only_fields = fields
