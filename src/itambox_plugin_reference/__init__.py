@@ -14,7 +14,7 @@ class ReferencePluginConfig(PluginConfig):
     description = "A small example covering the stable plugin extension points."
     version = __version__
     author = "ITAMbox Community"
-    itambox_range = ">=1.1,<1.4"
+    itambox_range = ">=1.3,<1.4"
     base_url = "itambox_plugin_reference"
     settings_schema = {
         "display_label": {"type": "str", "required": True},
