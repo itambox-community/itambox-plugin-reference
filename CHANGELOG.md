@@ -2,6 +2,10 @@
 
 All notable changes to this project are recorded here.
 
+## Unreleased
+
+- Declare the direct runtime dependencies (`Django`, `djangorestframework`, `strawberry-graphql`) in the package metadata with the host's supported ranges and regenerate `uv.lock`, so `uv lock --check` verifies real dependencies. Host-owned imports (`itambox`, `core`, ...) stay intentionally undeclared because the host provides them.
+
 ## 0.3.0 - 2026-12-23
 
 - Raise `itambox_range` to `>=1.1,<1.4` for the ITAMbox 1.3 release line and move the CI host pin to ITAMbox `v1.3.0` (`21ce9213`).

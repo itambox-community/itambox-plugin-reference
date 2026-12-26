@@ -19,6 +19,16 @@ classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.12",
 ]
+# Direct third-party imports. The ranges match what the host declares for the
+# supported product range (>=1.1,<1.4); the plugin runs inside the host
+# environment, so it must accept the same versions. Host-owned modules
+# (`itambox`, `core`, ...) are supplied by the host and intentionally not
+# declared here.
+dependencies = [
+    "Django>=5.2,<5.3",
+    "djangorestframework>=3.18.3,<3.19",
+    "strawberry-graphql>=0.328,<0.342",
+]
 
 [project.urls]
 Repository = "https://github.com/itambox-community/itambox-plugin-reference"
