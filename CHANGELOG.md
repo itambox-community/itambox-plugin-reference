@@ -5,6 +5,8 @@ All notable changes to this project are recorded here.
 ## Unreleased
 
 - Declare the direct runtime dependencies (`Django`, `djangorestframework`, `strawberry-graphql`) in the package metadata with the host's supported ranges and regenerate `uv.lock`, so `uv lock --check` verifies real dependencies. Host-owned imports (`itambox`, `core`, ...) stay intentionally undeclared because the host provides them.
+- Share one template context helper (`context.py`) between the plugin UI pages and the detail-page panels.
+- Expose the `notes` model field in the REST serializer and the GraphQL type so both API examples match the model.
 
 ## 0.3.0 - 2026-12-23
 

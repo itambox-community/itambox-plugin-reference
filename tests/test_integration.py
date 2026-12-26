@@ -35,11 +35,13 @@ class ReferenceEntryIntegrationTests(TenantTestMixin, TestCase):
             tenant=self.tenant,
             label="Tenant A entry",
             summary="Visible only in tenant A",
+            notes="Tenant A notes",
         )
         self.foreign_entry = ReferenceEntry._base_manager.create(
             tenant=self.other_tenant,
             label="Tenant B entry",
             summary="Must not cross the tenant boundary",
+            notes="Tenant B notes",
         )
 
     def tearDown(self):
@@ -58,6 +60,8 @@ class ReferenceEntryIntegrationTests(TenantTestMixin, TestCase):
         rows = payload["results"] if isinstance(payload, dict) else payload
         self.assertEqual([row["label"] for row in rows], ["Tenant A entry"])
         self.assertEqual(rows[0]["tenant"], self.tenant.pk)
+        self.assertEqual(rows[0]["notes"], "Tenant A notes")
+        self.assertNotIn("Tenant B notes", response.content.decode())
 
         foreign_detail = self.client.get(
             f"{path}{self.foreign_entry.pk}/",
@@ -90,7 +94,7 @@ class ReferenceEntryIntegrationTests(TenantTestMixin, TestCase):
         token = Token.objects.create(user=self.tenant_user, tenant=self.tenant)
         response = self.client.post(
             "/graphql/",
-            data=json.dumps({"query": "{ referenceEntries { label summary } }"}),
+            data=json.dumps({"query": "{ referenceEntries { label summary notes } }"}),
             content_type="application/json",
             HTTP_AUTHORIZATION=f"Token {token.key}",
         )
@@ -100,7 +104,13 @@ class ReferenceEntryIntegrationTests(TenantTestMixin, TestCase):
         self.assertNotIn("errors", body)
         self.assertEqual(
             body["data"]["referenceEntries"],
-            [{"label": "Tenant A entry", "summary": "Visible only in tenant A"}],
+            [
+                {
+                    "label": "Tenant A entry",
+                    "summary": "Visible only in tenant A",
+                    "notes": "Tenant A notes",
+                }
+            ],
         )
         self.assertNotIn("Tenant B entry", response.content.decode())
 

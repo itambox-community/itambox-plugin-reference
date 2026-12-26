@@ -4,19 +4,9 @@
 from django.template.loader import render_to_string
 from django.templatetags.static import static
 from django.utils.html import format_html
-from itambox.plugins import get_plugin_config
 from itambox.plugins.views import PluginTemplateContent
 
-PLUGIN_NAME = "itambox_plugin_reference"
-
-
-def _panel_context():
-    """Shared panel context: label plus secret presence, never the secret."""
-
-    return {
-        "display_label": get_plugin_config(PLUGIN_NAME, "display_label"),
-        "secret_configured": bool(get_plugin_config(PLUGIN_NAME, "integration_secret")),
-    }
+from itambox_plugin_reference.context import settings_context
 
 
 def _head():
@@ -35,7 +25,7 @@ class ReferenceAssetPanel(PluginTemplateContent):
         return _head()
 
     def right_panel(self):
-        return render_to_string("itambox_plugin_reference/asset_panel.html", _panel_context())
+        return render_to_string("itambox_plugin_reference/asset_panel.html", settings_context())
 
 
 class ReferenceComponentPanel(PluginTemplateContent):
@@ -47,7 +37,7 @@ class ReferenceComponentPanel(PluginTemplateContent):
         return _head()
 
     def right_panel(self):
-        return render_to_string("itambox_plugin_reference/component_panel.html", _panel_context())
+        return render_to_string("itambox_plugin_reference/component_panel.html", settings_context())
 
 
 template_extensions = [ReferenceAssetPanel, ReferenceComponentPanel]

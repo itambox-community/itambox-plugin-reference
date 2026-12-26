@@ -3,20 +3,9 @@
 
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic import FormView, TemplateView
-from itambox.plugins import get_plugin_config
 
+from itambox_plugin_reference.context import settings_context
 from itambox_plugin_reference.forms import ReferenceBarcodeForm
-
-PLUGIN_NAME = "itambox_plugin_reference"
-
-
-def _settings_context():
-    """Shared template context: label plus secret presence, never the secret."""
-
-    return {
-        "display_label": get_plugin_config(PLUGIN_NAME, "display_label"),
-        "secret_configured": bool(get_plugin_config(PLUGIN_NAME, "integration_secret")),
-    }
 
 
 class ReferenceStatusView(LoginRequiredMixin, TemplateView):
@@ -24,7 +13,7 @@ class ReferenceStatusView(LoginRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context.update(_settings_context())
+        context.update(settings_context())
         return context
 
 
@@ -36,7 +25,7 @@ class ReferenceBarcodeView(LoginRequiredMixin, FormView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context.update(_settings_context())
+        context.update(settings_context())
         context.setdefault("scanned_value", "")
         return context
 
