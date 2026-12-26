@@ -4,6 +4,7 @@ All notable changes to this project are recorded here.
 
 ## Unreleased
 
+- Gate GitHub Release and PyPI publication on the mandatory CI checks: both workflows call `ci.yml` as a reusable workflow against the tagged commit before building, and pin the same uv 0.14.0 as CI. The gate applies to tags created after this change; publishing an older tag runs the current checks from `main` against it and can fail closed.
 - Declare the direct runtime dependencies (`Django`, `djangorestframework`, `strawberry-graphql`) in the package metadata with the host's supported ranges and regenerate `uv.lock`, so `uv lock --check` verifies real dependencies. Host-owned imports (`itambox`, `core`, ...) stay intentionally undeclared because the host provides them.
 - Share one template context helper (`context.py`) between the plugin UI pages and the detail-page panels.
 - Expose the `notes` model field in the REST serializer and the GraphQL type so both API examples match the model.
