@@ -20,7 +20,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
 ]
 # Direct third-party imports. The ranges match what the host declares for the
-# supported product range (>=1.1,<1.4); the plugin runs inside the host
+# supported product range (>=1.3,<1.4); the plugin runs inside the host
 # environment, so it must accept the same versions. Host-owned modules
 # (`itambox`, `core`, ...) are supplied by the host and intentionally not
 # declared here.

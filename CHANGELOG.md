@@ -4,6 +4,7 @@ All notable changes to this project are recorded here.
 
 ## Unreleased
 
+- Narrow `itambox_range` to `>=1.3,<1.4` so the declared compatibility covers only the host line CI verifies (ITAMbox 1.3). The 0.3.0 entry keeps its historical declaration; earlier host lines remain available through prior releases such as 0.2.0.
 - Gate GitHub Release and PyPI publication on the mandatory CI checks: both workflows call `ci.yml` as a reusable workflow against the tagged commit before building, and pin the same uv 0.14.0 as CI. The gate applies to tags created after this change; publishing an older tag runs the current checks from `main` against it and can fail closed.
 - Declare the direct runtime dependencies (`Django`, `djangorestframework`, `strawberry-graphql`) in the package metadata with the host's supported ranges and regenerate `uv.lock`, so `uv lock --check` verifies real dependencies. Host-owned imports (`itambox`, `core`, ...) stay intentionally undeclared because the host provides them.
 - Share one template context helper (`context.py`) between the plugin UI pages and the detail-page panels.

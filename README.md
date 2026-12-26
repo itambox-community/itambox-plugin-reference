@@ -4,7 +4,7 @@ A separately installable reference package for extending an ITAMbox deployment. 
 
 - Distribution: `itambox-plugin-reference`
 - Python import / plugin name: `itambox_plugin_reference`
-- Supported product range: `>=1.1,<1.4` (ITAMbox 1.1, 1.2 and 1.3; no separate plugin API version)
+- Supported product range: `>=1.3,<1.4` (ITAMbox 1.3; no separate plugin API version)
 - License: Apache-2.0
 
 ## Install
@@ -32,7 +32,7 @@ The wheel declares its direct third-party runtime dependencies with the same ran
 - `djangorestframework>=3.18.3,<3.19`
 - `strawberry-graphql>=0.328,<0.342`
 
-Installing the wheel into the host virtualenv reuses the versions the host already locked, so the install command does not change. Host-owned modules (`itambox`, `core`, ...) are intentionally not package dependencies: ITAMbox is not distributed on PyPI and the plugin runs inside the host process. The supported host range is declared through `itambox_range` (`>=1.1,<1.4`).
+Installing the wheel into the host virtualenv reuses the versions the host already locked, so the install command does not change. Host-owned modules (`itambox`, `core`, ...) are intentionally not package dependencies: ITAMbox is not distributed on PyPI and the plugin runs inside the host process. The supported host range is declared through `itambox_range` (`>=1.3,<1.4`).
 
 ## Enable and configure
 
@@ -87,9 +87,9 @@ The tests verify plugin composition through `itambox.plugins.testing.verify_plug
 
 ## Compatibility
 
-The manifest declares one product compatibility range, `>=1.1,<1.4`. This accepts the 1.1, 1.2 and 1.3 release lines and intentionally does not declare a separate plugin API version. The plugin's own release version is independent of the product range.
+The manifest declares one product compatibility range, `>=1.3,<1.4`. This accepts the 1.3 release line — the line CI verifies — and intentionally does not declare a separate plugin API version. The plugin's own release version is independent of the product range. Earlier host lines remain available through prior plugin releases, for example 0.2.0 (`>=1.1,<1.3`). A single pinned host line keeps the reference repository and its quickstart simple; the declared range matches the line CI actually tests.
 
-The current CI host pin is ITAMbox `v1.3.0`, commit `21ce9213fc4d6277c4d84c13ee1470ac9fc178c2`. The Stable plugin API manifest (`scripts/plugin_api_manifest.json`) is unchanged across the 1.1 to 1.3 lines, so a new minor line needs a range bump, the CI host pin and a requalification rather than an API migration. The pin is recorded in `.github/workflows/ci.yml`.
+The current CI host pin is ITAMbox `v1.3.0`, commit `21ce9213fc4d6277c4d84c13ee1470ac9fc178c2`. The Stable plugin API manifest (`scripts/plugin_api_manifest.json`) is unchanged across the 1.1 to 1.3 lines, so adding a new minor line needs a range bump, the CI host pin and a requalification rather than an API migration. The declared range covers only host lines verified by CI; an unchanged API manifest alone does not widen it. The pin is recorded in `.github/workflows/ci.yml`.
 
 ## Run the Python lint and format checks
 
