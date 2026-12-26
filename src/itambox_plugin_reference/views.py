@@ -3,8 +3,8 @@
 
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic import FormView, TemplateView
-
 from itambox.plugins import get_plugin_config
+
 from itambox_plugin_reference.forms import ReferenceBarcodeForm
 
 PLUGIN_NAME = "itambox_plugin_reference"
@@ -15,9 +15,7 @@ def _settings_context():
 
     return {
         "display_label": get_plugin_config(PLUGIN_NAME, "display_label"),
-        "secret_configured": bool(
-            get_plugin_config(PLUGIN_NAME, "integration_secret")
-        ),
+        "secret_configured": bool(get_plugin_config(PLUGIN_NAME, "integration_secret")),
     }
 
 
@@ -44,6 +42,4 @@ class ReferenceBarcodeView(LoginRequiredMixin, FormView):
 
     def form_valid(self, form):
         value = form.cleaned_data.get("barcode") or form.cleaned_data.get("note")
-        return self.render_to_response(
-            self.get_context_data(form=form, scanned_value=value)
-        )
+        return self.render_to_response(self.get_context_data(form=form, scanned_value=value))

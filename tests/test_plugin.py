@@ -5,7 +5,6 @@ import json
 import unittest
 
 from django.test import SimpleTestCase, override_settings
-
 from itambox.plugins.testing import PluginVerificationError, verify_plugins
 
 PLUGIN_NAME = "itambox_plugin_reference"
@@ -16,10 +15,10 @@ class ReferencePluginContractTests(SimpleTestCase):
         report = verify_plugins(
             PLUGIN_NAME,
             environ={
-                "ITAMBOX_PLUGINS_CONFIG": json.dumps(
-                    {PLUGIN_NAME: {"display_label": "Plugin CI"}}
+                "ITAMBOX_PLUGINS_CONFIG": json.dumps({PLUGIN_NAME: {"display_label": "Plugin CI"}}),
+                "ITAMBOX_PLUGIN_ITAMBOX_PLUGIN_REFERENCE_INTEGRATION_SECRET": (
+                    "test-only-not-a-credential"
                 ),
-                "ITAMBOX_PLUGIN_ITAMBOX_PLUGIN_REFERENCE_INTEGRATION_SECRET": "test-only-not-a-credential",
             },
         )
 
@@ -48,11 +47,12 @@ class ReferencePluginContractTests(SimpleTestCase):
 
     def test_model_permission_target_is_added_to_the_role_matrix(self):
         from django.apps import apps
-
         from organization.forms.role_matrix import build_matrix_models
 
         model = apps.get_model(PLUGIN_NAME, "ReferenceEntry")
-        key = f"plugin_{len(model._meta.app_label)}_{model._meta.app_label}_{model._meta.model_name}"
+        key = (
+            f"plugin_{len(model._meta.app_label)}_{model._meta.app_label}_{model._meta.model_name}"
+        )
         matrix = build_matrix_models()
 
         self.assertIn(key, matrix)
@@ -68,14 +68,11 @@ class ReferencePluginContractTests(SimpleTestCase):
         }
     )
     def test_asset_detail_panel_renders_namespaced_html_and_external_css(self):
+        from core.templatetags.plugins import plugin_template_content
         from django.template import Context
 
-        from core.templatetags.plugins import plugin_template_content
-
         context = Context({"request": None})
-        panel = plugin_template_content(
-            context, "assets.asset", "right_panel", object()
-        )
+        panel = plugin_template_content(context, "assets.asset", "right_panel", object())
         head = plugin_template_content(context, "assets.asset", "head", object())
 
         self.assertIn("Reference panel", str(panel))
@@ -93,17 +90,12 @@ class ReferencePluginContractTests(SimpleTestCase):
         }
     )
     def test_component_detail_panel_renders_namespaced_html_and_external_css(self):
+        from core.templatetags.plugins import plugin_template_content
         from django.template import Context
 
-        from core.templatetags.plugins import plugin_template_content
-
         context = Context({"request": None})
-        panel = plugin_template_content(
-            context, "inventory.component", "right_panel", object()
-        )
-        head = plugin_template_content(
-            context, "inventory.component", "head", object()
-        )
+        panel = plugin_template_content(context, "inventory.component", "right_panel", object())
+        head = plugin_template_content(context, "inventory.component", "head", object())
 
         self.assertIn("Reference panel", str(panel))
         self.assertIn("Panel test", str(panel))

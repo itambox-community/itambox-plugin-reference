@@ -2,6 +2,7 @@
 """Host-authorized read-only API viewset."""
 
 from itambox.api.viewsets import ITAMBoxReadOnlyModelViewSet
+
 from itambox_plugin_reference.models import ReferenceEntry
 from itambox_plugin_reference.serializers import ReferenceEntrySerializer
 

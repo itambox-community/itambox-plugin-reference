@@ -34,9 +34,7 @@ class ReferenceBarcodeForm(forms.Form):
         label="Note",
         max_length=120,
         required=False,
-        widget=forms.TextInput(
-            attrs={"class": "form-control", "autocomplete": "off"}
-        ),
+        widget=forms.TextInput(attrs={"class": "form-control", "autocomplete": "off"}),
     )
 
     def clean(self):

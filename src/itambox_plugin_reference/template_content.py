@@ -1,10 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """Detail-page panels registered through the host template extension point."""
 
-from django.templatetags.static import static
 from django.template.loader import render_to_string
+from django.templatetags.static import static
 from django.utils.html import format_html
-
 from itambox.plugins import get_plugin_config
 from itambox.plugins.views import PluginTemplateContent
 
@@ -16,9 +15,7 @@ def _panel_context():
 
     return {
         "display_label": get_plugin_config(PLUGIN_NAME, "display_label"),
-        "secret_configured": bool(
-            get_plugin_config(PLUGIN_NAME, "integration_secret")
-        ),
+        "secret_configured": bool(get_plugin_config(PLUGIN_NAME, "integration_secret")),
     }
 
 
@@ -38,9 +35,7 @@ class ReferenceAssetPanel(PluginTemplateContent):
         return _head()
 
     def right_panel(self):
-        return render_to_string(
-            "itambox_plugin_reference/asset_panel.html", _panel_context()
-        )
+        return render_to_string("itambox_plugin_reference/asset_panel.html", _panel_context())
 
 
 class ReferenceComponentPanel(PluginTemplateContent):
@@ -52,9 +47,7 @@ class ReferenceComponentPanel(PluginTemplateContent):
         return _head()
 
     def right_panel(self):
-        return render_to_string(
-            "itambox_plugin_reference/component_panel.html", _panel_context()
-        )
+        return render_to_string("itambox_plugin_reference/component_panel.html", _panel_context())
 
 
 template_extensions = [ReferenceAssetPanel, ReferenceComponentPanel]
