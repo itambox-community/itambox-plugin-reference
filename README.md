@@ -24,6 +24,16 @@ pip install dist/itambox_plugin_reference-0.3.0-py3-none-any.whl
 
 The plugin is a Python package; a deployment does not need a checkout of the host or this repository. Restart the host after changing installed plugins.
 
+## Dependencies
+
+The wheel declares its direct third-party runtime dependencies with the same ranges the host declares for the supported product range:
+
+- `Django>=5.2,<5.3`
+- `djangorestframework>=3.18.3,<3.19`
+- `strawberry-graphql>=0.328,<0.342`
+
+Installing the wheel into the host virtualenv reuses the versions the host already locked, so the install command does not change. Host-owned modules (`itambox`, `core`, ...) are intentionally not package dependencies: ITAMbox is not distributed on PyPI and the plugin runs inside the host process. The supported host range is declared through `itambox_range` (`>=1.1,<1.4`).
+
 ## Enable and configure
 
 Add the package name to the host's `PLUGINS` setting (or the `ITAMBOX_PLUGINS` environment variable):
